@@ -9,6 +9,12 @@
 > 本仓库只包含**汉化工具链与翻译数据**，不包含 Minecraft 本体。你需要自己提供
 > 正版 `minecraft.jar`（仅限拥有正版账号、符合 [Mojang EULA] 的前提下使用）。
 
+![](./screenshot/img1.png)
+
+![](./screenshot/img2.png)
+
+![](./screenshot/img3.png)
+
 ## 目录结构
 
 ```
@@ -86,13 +92,12 @@ python patch.py --jar "C:\...\minecraft.jar" --report
 ## 重要限制（务必阅读）
 
 - **中文字体**：需先运行 `font\build_font.py` 生成 `font/default.png`（2048×2048）。
-  否则中文仍是方框。字体是 **8px**，与原版字号一致、不会破坏多行排版。
+  否则中文仍是方框。字体是 **10px**。
 - **中文输入**：本包只汉化「界面文本」，不包含聊天/告示牌中文输入法（那是当年
   单独的「中文输入补丁」，需要完整 GBK/BIG5 字库 + 输入法支持）。
 - **版本**：仅针对 Beta 1.7.3。混淆类名 `ji`(RenderEngine)/`sj`(FontRenderer) 已按
   实际 b1.7.3 jar 验证；其它版本可能不同。
 - 参考与致谢：MCP 4.3 / RetroMCP-Java / 1.7.3-LTS（反编译工具链），以及 2011 年
-  社区的中文汉化补丁思路（[mcbbs 汉化及中文输入补丁] 等）。
+  社区的中文汉化补丁思路。
 
 [Mojang EULA]: https://www.minecraft.net/en-us/eula
-[mcbbs 汉化及中文输入补丁]: https://archive.mcbbs.run/thread.html?t=6387
