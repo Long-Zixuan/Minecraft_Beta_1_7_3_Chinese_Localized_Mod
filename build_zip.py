@@ -42,11 +42,10 @@ def build_zip(jar: str, out: str) -> dict:
 
     print("读取 " + jar + " ...")
     with zipfile.ZipFile(jar) as zin:
-        lang_text = None
         for item in zin.infolist():
             name = item.filename
-            if name.startswith("META-INF/"):
-                continue  # 签名目录不打包，玩家需自行删除
+            if name.startswith("META-INF/") or name.endswith("/"):
+                continue  # 签名目录不打包；目录条目跳过
             data = zin.read(name)
             if name.endswith(".class"):
                 stats["classes"] += 1
@@ -58,13 +57,13 @@ def build_zip(jar: str, out: str) -> dict:
                     stats["patched"] += 1
                     stats["strings"] += n
                     files[name] = data
-            elif name == "lang/en_US.lang":
-                lang_text = data.decode("utf-8", "replace")
-
-    if lang_text is not None:
-        translated, hits = patch.translate_lang_values(lang_text, HARDCODED)
-        stats["lang"] = hits
-        files["lang/en_US.lang"] = escape_lang(translated).encode("ascii")
+            elif name.startswith("lang/") and name.endswith(".lang"):
+                # en_US.lang 与 stats_US.lang 都要翻（成就/统计在后者里）
+                text = data.decode("utf-8", "replace")
+                translated, hits = patch.translate_lang_values(text, HARDCODED)
+                if hits:
+                    stats["lang"] += hits
+                    files[name] = escape_lang(translated).encode("ascii")
 
     # 字体（图集 + 字符表）
     for rel in ("font/default.png", "font/charset.txt"):

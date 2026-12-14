@@ -13,10 +13,10 @@ import zipfile
 
 from PIL import Image, ImageDraw, ImageFont
 
-GLYPH_SIZE = 8
+GLYPH_SIZE = 10
 COLUMNS = 32
 VANILLA_JAR = r"C:\Users\Long_\AppData\Roaming\.minecraft\versions\b1.7.3\b1.7.3 - 副本.jar"
-SIMSUN = r"D:\MC_MOD\B1_7_3Chinese\font\fusion8.ttf"
+SIMSUN = r"D:\MC_MOD\B1_7_3Chinese\font\fusion10.ttf"
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)

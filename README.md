@@ -1,3 +1,5 @@
+![](https://cdn.modrinth.com/data/5vV6tCDu/images/0ab34a46d9814be15d35213f5963814f865ed50d.png)
+
 # Minecraft Beta 1.7.3 汉化包（Mod）
 
 把 2011 年的 Minecraft **Beta 1.7.3** 界面、物品/方块名、死亡信息、成就等英文
@@ -69,32 +71,6 @@ Beta 1.7.3 的英文文本分两类存放：
    通过 `StringTranslate` 读取。`patch.py` 按「值」翻译每一行。
 
 > 此外还提供一个兜底：`lang/zh_CN.lang`（与 en_US 同内容的翻译副本）。
-
-## 字体修复
-
-原版字体只有 256 个 ASCII 字形、8×8 格；中文码点远超 256，且 8px 画不下汉字。
-因此有两条路：
-
-### 方案 A（推荐）：MCP 重编译 FontRenderer（16px，清晰可读）
-
-用 16px 中文字形 + 真正的 Unicode 渲染器替换原版 FontRenderer，中文清晰、
-无缺字、无按钮/物品名空白。步骤见
-[`docs/mcp-font-integration.md`](docs/mcp-font-integration.md)，核心是：
-
-```bat
-python font\build_font.py
-python build.py --jar "<jar>" --mcp --out-dir dist-mcp
-:: 然后用 MCP 把 font\FontRenderer.java 编进游戏（详见指南）
-```
-
-`font/FontRenderer.java` 已用桩类 `javac` 编译通过；16px 图集预览见
-`font/preview16.png`。
-
-### 方案 B：字节码补丁（8px，无需 MCP，仅兼容）
-
-`build.py`（不带 `--mcp`）会自动对 `ji.class`(RenderEngine) 与 `sj.class`(FontRenderer)
-做字节级补丁。8px 中文偏糊、且受显示列表机制限制，效果有限；原理见
-[`docs/font-patch-guide.md`](docs/font-patch-guide.md)。
 
 ## 补译 / 校对
 

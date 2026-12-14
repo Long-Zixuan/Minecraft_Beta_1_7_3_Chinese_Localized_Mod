@@ -13,7 +13,7 @@ import org.lwjgl.opengl.GL11;
 
 public class sj
 {
-    public static final int GLYPH = 8;
+    public static final int GLYPH = 10;
     public static final int COLS = 32;
 
     private int tex = 0;
