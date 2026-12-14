@@ -708,3 +708,9 @@ HARDCODED.update({
     'When Pigs Fly': '当猪飞起来',
     'Fly a pig off a cliff': '让猪从悬崖上飞出去',
 })
+
+
+# 主菜单版本号替换
+HARDCODED.update({
+    'Minecraft Beta 1.7.3': '我的世界 1.7.3 测试版 汉化：©LoongLy SoftWare 2026',
+})
