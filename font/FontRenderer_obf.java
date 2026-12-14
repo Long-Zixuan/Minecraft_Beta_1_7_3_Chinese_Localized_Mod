@@ -225,13 +225,14 @@ public class sj
             int x0 = gx0[draw], x1 = gx1[draw], w = cw[draw] == 0 ? 4 : cw[draw];
             if (x1 >= x0)
             {
+                int qw = x1 - x0 + 1;   // 四边形宽 = 字形实际像素宽，UV 与像素 1:1，不拉伸
                 float u0 = (col * GLYPH + x0) / (float) tw;
                 float v0 = (row * GLYPH) / (float) th;
                 float u1 = (col * GLYPH + x1 + 1) / (float) tw;
                 float v1 = (row * GLYPH + GLYPH) / (float) th;
                 t.a(x, y + GLYPH, 0.0, u0, v1);
-                t.a(x + w, y + GLYPH, 0.0, u1, v1);
-                t.a(x + w, y, 0.0, u1, v0);
+                t.a(x + qw, y + GLYPH, 0.0, u1, v1);
+                t.a(x + qw, y, 0.0, u1, v0);
                 t.a(x, y, 0.0, u0, v0);
             }
             x += w;
