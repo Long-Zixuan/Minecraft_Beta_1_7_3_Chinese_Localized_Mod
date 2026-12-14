@@ -1,0 +1,11 @@
+# Python 缓存
+__pycache__/
+*.pyc
+
+# 打包产物
+dist/
+
+# 字体生成产物（运行 font/build_font.py 后生成；如需提交可去掉下一行）
+font/default.png
+font/charset.txt
+font/layout.json
