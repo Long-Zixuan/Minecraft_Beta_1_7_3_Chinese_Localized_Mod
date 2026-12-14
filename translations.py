@@ -714,3 +714,12 @@ HARDCODED.update({
 HARDCODED.update({
     'Minecraft Beta 1.7.3': '我的世界 1.7.3 测试版 汉化：©LoongLy SoftWare 2026',
 })
+
+
+# 存档 / 截图提示
+HARDCODED.update({
+    'Saving chunks': '正在保存区块',
+    'Saving level': '正在保存世界',
+    'Saving level..': '正在保存世界..',
+    'Saved screenshot as ': '截图已保存为 ',
+})
