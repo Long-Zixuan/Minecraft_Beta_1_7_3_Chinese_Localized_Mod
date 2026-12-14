@@ -15,6 +15,10 @@
 
 ![](./screenshot/img3.png)
 
+![](./screenshot/img4.png)
+
+![](./screenshot/img5.png)
+
 ## 目录结构
 
 ```
@@ -38,22 +42,37 @@ B1_7_3Chinese/
 
 ## 快速开始
 
+在项目根目录（`B1_7_3Chinese`）下按顺序执行：
+
 ```bat
 :: 1) 准备你的正版 b1.7.3.jar（.minecraft\versions\b1.7.3\b1.7.3.jar）
 
-:: 2) 生成中文字体（必须，否则中文显示为方框）
+:: 2) 重新生成字体图集（换了字体/字号/对齐时运行；不换可跳过）
 pip install Pillow
-python font\build_font.py
+python font\build_font_combined.py
 
-:: 3) 一键打包（字符串汉化 + lang + 字体 + RenderEngine/FontRenderer 字节码修复 全自动）
-python build.py --jar "C:\Users\你\.minecraft\versions\b1.7.3\b1.7.3.jar"
+:: 3) 生成手动安装的补丁包 zip
+python build_zip.py --jar "C:\Users\你\.minecraft\versions\b1.7.3\b1.7.3.jar"
+
+:: 4)（可选）直接输出可替换的完整 jar，避免压缩软件改 jar 导致 CEN 损坏
+python build_all.py --jar "...\b1.7.3.jar" --out-jar "dist\b1.7.3.jar"
 ```
 
 产出在 `dist\`：
 
-- `dist\B1.7.3-汉化补丁-1.1.0.zip` —— 只含**替换/新增文件**（汉化 class、lang、
-  中文字体、以及已修复的 `ji.class`(RenderEngine) 和 `sj.class`(FontRenderer)），
-  按 jar 内相对路径排好。**不会生成或改动完整的 jar。**
+- `dist\我的世界Beta1.7.3汉化补丁.zip` —— 只含**替换/新增文件**（汉化后的 .class、
+  `lang\en_US.lang`、`lang\stats_US.lang`、`font\default.png`、`font\charset.txt`、
+  `sj.class`、`安装说明.txt`），共 41 个文件，按 jar 内相对路径排好。
+  **不会生成或改动完整的 jar。**
+
+> `build_zip.py` 会自动编译 `sj.class`（需要 javac），并打语言包与字体图集。
+
+### 字体
+
+- 字体文件：`font\FZG_CN.ttf`（破晓像素 PoxiaoPixel），随工程一起存放，脚本用**相对路径**引用；
+- 字号：**12px**；渲染为**二值硬边**（无抗锯齿），避免 GUI 放大后发糊；
+- 对齐：按字体基线对齐（英文/数字/中文共用一条基线）；
+- 生成脚本：`font\build_font_combined.py`（`GLYPH_SIZE = 12`）。
 
 ### 手动安装（经典 jar mod 流程）
 
@@ -91,8 +110,8 @@ python patch.py --jar "C:\...\minecraft.jar" --report
 
 ## 重要限制（务必阅读）
 
-- **中文字体**：需先运行 `font\build_font.py` 生成 `font/default.png`（2048×2048）。
-  否则中文仍是方框。字体是 **10px**。
+- **中文字体**：需先运行 `font\build_font_combined.py` 生成 `font/default.png`（384×276）。
+  否则中文仍是方框。字体是 **12px**（`font\FZG_CN.ttf`）。
 - **中文输入**：本包只汉化「界面文本」，不包含聊天/告示牌中文输入法（那是当年
   单独的「中文输入补丁」，需要完整 GBK/BIG5 字库 + 输入法支持）。
 - **版本**：仅针对 Beta 1.7.3。混淆类名 `ji`(RenderEngine)/`sj`(FontRenderer) 已按
