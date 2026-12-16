@@ -50,7 +50,7 @@ def build_zip(jar: str, out: str) -> dict:
             if name.endswith(".class"):
                 stats["classes"] += 1
                 try:
-                    data, n, _ = patch.patch_class(data, HARDCODED)
+                    data, n, _ = patch.patch_class(data, HARDCODED, skip=patch.skip_keys_for(name))
                 except ValueError:
                     n = 0
                 if n:

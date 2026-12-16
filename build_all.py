@@ -92,11 +92,15 @@ def compile_font(jar: str):
         srcs = [os.path.join(tmp, "sj.java"),
                 os.path.join(tmp, "org", "lwjgl", "opengl", "GL11.java"),
                 os.path.join(tmp, "org", "lwjgl", "BufferUtils.java")]
-        cmd = [javac, "-encoding", "UTF-8", "--release", "8",
-               "-cp", jar, "-d", out] + srcs
-        r = subprocess.run(cmd, capture_output=True, text=True)
         cls = os.path.join(out, "sj.class")
-        if r.returncode != 0 or not os.path.isfile(cls):
+        r = None
+        # JDK9+ 用 --release 8；Java 8 的 javac 不认这个参数，去掉再试一次
+        for extra in (["--release", "8"], []):
+            cmd = [javac, "-encoding", "UTF-8"] + extra + ["-cp", jar, "-d", out] + srcs
+            r = subprocess.run(cmd, capture_output=True, text=True)
+            if r.returncode == 0 and os.path.isfile(cls):
+                break
+        if r is None or r.returncode != 0 or not os.path.isfile(cls):
             print("[警告] FontRenderer 编译失败，改用预编译 font/sj.class")
             if r.stderr:
                 print(r.stderr[-1500:])
@@ -124,7 +128,7 @@ def build_patched_jar(src_jar, out_jar, mapping, font_png, charset_bytes, sj_byt
             data = zin.read(name)
             if name.endswith(".class"):
                 try:
-                    data, n, _ = patchmod.patch_class(data, mapping)
+                    data, n, _ = patchmod.patch_class(data, mapping, skip=patchmod.skip_keys_for(name))
                 except Exception:
                     pass
             elif name == "lang/en_US.lang":

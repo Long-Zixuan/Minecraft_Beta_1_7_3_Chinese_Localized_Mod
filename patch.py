@@ -49,6 +49,30 @@ CONSTANT_Module = 19
 CONSTANT_Package = 20
 
 
+# ---------------------------------------------------------------------------
+# 存档 / NBT 键保护
+# ---------------------------------------------------------------------------
+# 这些字符串同时也是写进 level.dat / 区块 / 玩家背包的 NBT 键，
+# 翻译它们会让存档与未汉化版本不兼容（物品、方块、实体数据读不出来）。
+SAVE_KEYS = {
+    "Inventory",   # 玩家/容器背包列表
+    "Items",       # 箱子/熔炉/发射器/物品堆 NBT
+    "Blocks",      # 区块方块数据
+    "Air",         # 实体氧气
+    "Fire",        # 实体着火
+    "Saddle",      # 猪/马鞍 NBT
+    "Potion",      # 药水 NBT（b1.7.3 无药水，留作保险）
+}
+
+# 少数类里同名串其实是 GUI 文案（直接画到屏幕，不是 NBT 键），可以照常翻译
+SAVE_KEY_DISPLAY_CLASSES = {"gq.class", "oo.class", "ov.class", "ix.class"}
+
+
+def skip_keys_for(class_name: str) -> set:
+    """该 class 里禁止替换的字符串；GUI 文案类返回空集合。"""
+    return set() if class_name in SAVE_KEY_DISPLAY_CLASSES else SAVE_KEYS
+
+
 def _u1(data: bytes, off: int) -> int:
     return data[off]
 
@@ -120,7 +144,7 @@ def modified_utf8_decode(raw: bytes) -> str:
     return "".join(out)
 
 
-def patch_class(data: bytes, mapping: dict) -> tuple[bytes, int, list[str]]:
+def patch_class(data: bytes, mapping: dict, skip: set | None = None) -> tuple[bytes, int, list[str]]:
     """替换一个 .class 文件里的字符串常量。
 
     返回 (新字节, 替换次数, 被替换的英文原文列表)。
@@ -166,6 +190,9 @@ def patch_class(data: bytes, mapping: dict) -> tuple[bytes, int, list[str]]:
             raise ValueError(f"未知常量池标签 {tag} @cp#{i}")
         i += 1
 
+    if skip is None:
+        skip = SAVE_KEYS
+
     # 收集替换点：(bytes_offset, old_length, new_bytes)
     replacements: list[tuple[int, int, bytes]] = []
     matched: list[str] = []
@@ -174,6 +201,8 @@ def patch_class(data: bytes, mapping: dict) -> tuple[bytes, int, list[str]]:
         if ent is None:
             continue
         boff, length, val = ent
+        if val in skip:   # 存档/NBT 键，绝不翻译
+            continue
         new_val = mapping.get(val)
         if new_val is not None and new_val != val:
             replacements.append((boff, length, modified_utf8_encode(new_val)))
@@ -253,7 +282,7 @@ def collect_changed_files(
             if name.endswith(".class"):
                 stats["class_files"] += 1
                 try:
-                    data, n, _ = patch_class(data, mapping)
+                    data, n, _ = patch_class(data, mapping, skip=skip_keys_for(name))
                 except ValueError:
                     n = 0
                 if n:
